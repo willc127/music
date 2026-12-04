@@ -1,0 +1,39 @@
+<div class="card">
+  <div class="eyebrow">Escalas</div>
+  <h1>{{ music.D[root()] }} {{ music.SC[scaleKey()][0] }}</h1>
+  <div class="row">
+    @for (name of music.D; track $index) {
+      <button class="chip" [class.on]="root() === $index" (click)="root.set($index); box.set(-1)">{{ name }}</button>
+    }
+  </div>
+  <div class="row">
+    @for (key of scaleKeys(); track key) {
+      <button class="chip" [class.on]="scaleKey() === key"
+        (click)="scaleKey.set(key); box.set(-1)">{{ music.SC[key][0] }}</button>
+    }
+  </div>
+</div>
+
+<div class="card">
+  <div class="row">
+    @for (pitch of pitches(); track $index) {
+      <div class="note" [style.--c]="$index ? 'var(--bl)' : 'var(--or)'">
+        <b>{{ music.D[pitch] }}</b>
+        <small>{{ music.IV[intervals()[$index]] }}</small>
+      </div>
+    }
+    <button class="play" (click)="playScale()">▶ Ouvir escala</button>
+  </div>
+  <div class="row">
+    <button class="chip" [class.on]="!degrees()" (click)="degrees.set(false)">Notas</button>
+    <button class="chip" [class.on]="degrees()" (click)="degrees.set(true)">Graus</button>
+    @if (boxes().length) {
+      <span style="width:14px"></span>
+      <button class="chip" [class.on]="box() < 0" (click)="box.set(-1)">Todas</button>
+      @for (item of boxes(); track $index) {
+        <button class="chip" [class.on]="box() === $index" (click)="box.set($index)">Posição {{ $index + 1 }}</button>
+      }
+    }
+  </div>
+  <app-fretboard [markers]="fretMarks()" />
+</div>

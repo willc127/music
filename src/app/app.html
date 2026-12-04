@@ -1,0 +1,23 @@
+<header>
+  <div class="brand">Música<i>.</i></div>
+  <nav aria-label="Seções musicais">
+    @for (tab of tabs; track tab[0]) {
+      <button
+        [class.on]="activeTab() === tab[0]"
+        [attr.aria-current]="activeTab() === tab[0] ? 'page' : null"
+        (click)="selectTab(tab[0])"
+      >
+        {{ tab[1] }}
+      </button>
+    }
+  </nav>
+</header>
+<main>
+  @switch (activeTab()) {
+    @case ('mon') { <app-builder /> }
+    @case ('har') { <app-harmony /> }
+    @case ('fun') { <app-functions /> }
+    @case ('esc') { <app-scales /> }
+    @case ('cag') { <app-caged /> }
+  }
+</main>

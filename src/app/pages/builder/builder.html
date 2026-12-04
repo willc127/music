@@ -1,0 +1,56 @@
+<div class="card">
+  <div class="eyebrow">Montar acordes</div>
+  <h1>{{ chordName() }}</h1>
+  <div class="row">
+    @for (name of music.D; track $index) {
+      <button class="chip" [class.on]="root() === $index" (click)="root.set($index)">{{ name }}</button>
+    }
+  </div>
+  <h3>Intervalos</h3>
+  <div class="row">
+    @for (name of music.IV; track $index) {
+      @if ($index) {
+        <button class="chip" [class.on]="intervals().includes($index)" (click)="toggleInterval($index)">{{ name }}</button>
+      }
+    }
+  </div>
+  <h3>Atalhos</h3>
+  <div class="row">
+    @for (type of chordTypes(); track type) {
+      <button class="chip" (click)="setPreset(type)">
+        {{ type === 'maj' ? 'Maior' : music.Q[type][0] }}
+      </button>
+    }
+  </div>
+</div>
+
+<div class="card">
+  <h3>Estrutura</h3>
+  <div class="row">
+    @for (pitch of pitches(); track $index) {
+      <div class="note" [style.--c]="$index ? 'var(--bl)' : 'var(--or)'">
+        <b>{{ music.D[pitch] }}</b>
+        <small>{{ music.IV[intervals()[$index] || 0] }}</small>
+      </div>
+    }
+    <button class="play" (click)="audio.chord(voicings().best)">▶ Ouvir</button>
+  </div>
+  <h3>Diagramas</h3>
+  @if (voicings().list.length) {
+    <div class="grid">
+      @for (shape of voicings().list; track $index) {
+        <button class="ch" (click)="audio.chord(shape)">
+          <app-chord-diagram [shape]="shape" [root]="root()" />
+        </button>
+      }
+    </div>
+  } @else {
+    <p class="mut">Nenhuma posição prática foi encontrada para esta combinação.</p>
+  }
+  <h3>Braço</h3>
+  <div class="row">
+    <button class="chip" [class.on]="!degrees()" (click)="degrees.set(false)">Notas</button>
+    <button class="chip" [class.on]="degrees()" (click)="degrees.set(true)">Graus</button>
+  </div>
+  <app-fretboard [markers]="fretMarks()" />
+</div>

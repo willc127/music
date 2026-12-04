@@ -1,0 +1,117 @@
+<div class="card">
+  <div class="eyebrow">Campo harmônico</div>
+  <h1>Tom de {{ field()[0].n }}</h1>
+  <div class="hm">
+    <div>
+      <svg viewBox="0 0 340 340" class="ring" role="img" aria-label="Ciclo de quintas">
+        @for (item of ringItems(); track $index) {
+          @for (ring of ringSectors(item); track ring.type) {
+            @let label = ringLabelPosition((ring.inner + ring.outer) / 2, item.middleAngle);
+            @let degree = cycleDegree(ring.type, ring.pc);
+            <g
+              class="ring-sector"
+              role="button"
+              tabindex="0"
+              [attr.aria-label]="ring.label + (degree === null ? '' : ', grau ' + (degree + 1))"
+              (click)="selectRingKey(ring.selectionPc, ring.mode)"
+              (keydown.enter)="selectRingKey(ring.selectionPc, ring.mode)"
+              (keydown.space)="selectRingKey(ring.selectionPc, ring.mode)"
+            >
+              <path
+                [attr.d]="ringPath(ring.inner, ring.outer, item.middleAngle)"
+                [attr.fill]="cycleFill(degree)"
+                stroke="var(--card)"
+                stroke-width="2"
+              />
+              <text
+                [attr.x]="label.x"
+                [attr.y]="label.y + (degree === null ? 4 : -2)"
+                text-anchor="middle"
+                [attr.font-size]="ring.fontSize"
+                font-weight="700"
+                [attr.fill]="cycleTextColor(degree)"
+              >{{ ring.label }}</text>
+              @if (degree !== null) {
+                <text
+                  [attr.x]="label.x"
+                  [attr.y]="label.y + 10"
+                  text-anchor="middle"
+                  font-size="9"
+                  font-weight="700"
+                  [attr.fill]="degree === 0 ? '#fff' : '#9a3d00'"
+                  pointer-events="none"
+                >{{ degree + 1 }}</text>
+              }
+            </g>
+          }
+        }
+        <circle cx="170" cy="170" r="40" fill="#1c1714" />
+        <text x="170" y="177" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">{{ field()[0].n }}</text>
+        <text x="170" y="192" text-anchor="middle" font-size="8" font-weight="700" fill="#ff8a33">
+          {{ mode() === 'maj' ? 'MAIOR' : 'MENOR' }}
+        </text>
+      </svg>
+      <div class="row" aria-label="Selecionar tom">
+        @for (name of music.D; track $index) {
+          <button class="chip" [class.on]="key() === $index" (click)="setKey($index)">{{ name }}</button>
+        }
+      </div>
+      <p class="mut" style="text-align:center">Escolha o tom do campo harmônico</p>
+    </div>
+    <div>
+      <div class="row">
+        <button class="chip" [class.on]="mode() === 'maj'" (click)="setMode('maj')">Maior</button>
+        <button class="chip" [class.on]="mode() === 'min'" (click)="setMode('min')">Menor</button>
+        <span style="width:14px"></span>
+        <button class="chip" [class.on]="!seventh()" (click)="seventh.set(false)">Tríades</button>
+        <button class="chip" [class.on]="seventh()" (click)="seventh.set(true)">Com 7ª</button>
+        <button class="play" (click)="playField()">▶ Ouvir o campo</button>
+      </div>
+      <div class="leg">
+        @for (name of music.FN; track $index) {
+          <span [style.--c]="music.FC[$index]">{{ name }}</span>
+        }
+      </div>
+      <div class="cards">
+        @for (chord of field(); track $index) {
+          <div>
+            <div class="rn" [style.color]="music.FC[chord.f]">{{ chord.r }}</div>
+            <button class="ch" [class.sel]="selected() === $index" (click)="setChord($index)">
+              <b>{{ chord.n }}</b>
+              <app-chord-diagram [shape]="music.voicings(chord.pc, chord.t).best" [root]="chord.pc" />
+            </button>
+            <div class="fx">{{ music.FN[chord.f] }}</div>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="eyebrow">{{ music.FN[current().f] }}</div>
+  <h1 style="font-size:44px">{{ current().n }}</h1>
+  <p class="mut">Grau {{ selected() + 1 }} · {{ music.Q[current().t][1] }}</p>
+  <div class="row">
+    @for (interval of music.Q[current().t][2]; track $index) {
+      <div class="note" [style.--c]="music.FC[current().f]">
+        <b>{{ music.D[(current().pc + interval) % 12] }}</b>
+        <small>{{ music.IV[interval % 12] }}</small>
+      </div>
+    }
+  </div>
+  <h3>Posições</h3>
+  <div class="grid">
+    @for (shape of voicings().list; track $index) {
+      <button class="ch" (click)="audio.chord(shape)">
+        <app-chord-diagram [shape]="shape" [root]="current().pc" />
+      </button>
+    }
+  </div>
+  <h3>Braço</h3>
+  <div class="row">
+    <button class="chip" [class.on]="!degrees()" (click)="degrees.set(false)">Notas</button>
+    <button class="chip" [class.on]="degrees()" (click)="degrees.set(true)">Graus</button>
+  </div>
+  <app-fretboard [markers]="fretMarks()" />
+</div>

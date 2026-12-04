@@ -1,0 +1,33 @@
+<div class="card">
+  <div class="eyebrow">Sistema CAGED</div>
+  <h1>{{ music.D[root()] }} com cara de {{ current().name }}</h1>
+  <div class="row">
+    @for (name of music.D; track $index) {
+      <button class="chip" [class.on]="root() === $index" (click)="root.set($index)">{{ name }}</button>
+    }
+  </div>
+  <div class="row">
+    @for (shape of shapes(); track shape.name) {
+      <button class="chip b" [class.on]="shapeName() === shape.name" (click)="shapeName.set(shape.name)">{{ shape.name }}</button>
+    }
+    <span style="width:14px"></span>
+    <button class="chip" [class.on]="!degrees()" (click)="degrees.set(false)">Notas</button>
+    <button class="chip" [class.on]="degrees()" (click)="degrees.set(true)">Graus</button>
+    <button class="play" (click)="audio.chord(current().shape)">▶ Ouvir</button>
+  </div>
+  <p class="mut">Região: casas {{ current().lo }} a {{ current().hi }}</p>
+  <app-fretboard [markers]="fretMarks()" />
+</div>
+
+<div class="card">
+  <h3>Os 5 desenhos, na ordem do braço</h3>
+  <div class="grid">
+    @for (shape of shapes(); track shape.name) {
+      <button class="ch" [class.sel]="shapeName() === shape.name"
+        (click)="shapeName.set(shape.name); audio.chord(shape.shape)">
+        <b>{{ shape.name }}</b>
+        <app-chord-diagram [shape]="shape.shape" [root]="root()" />
+      </button>
+    }
+  </div>
+</div>

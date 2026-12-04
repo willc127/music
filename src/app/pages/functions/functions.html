@@ -1,0 +1,77 @@
+<div class="card">
+  <div class="eyebrow">Funções harmônicas</div>
+  <h1>Repouso, preparação e tensão</h1>
+  <p class="mut">Saia de um lugar estável, crie tensão e volte ao repouso.</p>
+  <div class="fl">
+    <div class="fc" style="--c:var(--gr)">
+      <h4>Repouso (tônica)</h4>
+      <p><b>I · iii · vi</b></p>
+      <p>Estabilidade e sensação de chegada.</p>
+    </div>
+    <div class="fc" style="--c:var(--bl)">
+      <h4>Preparação (subdominante)</h4>
+      <p><b>ii · IV</b></p>
+      <p>Afasta do repouso e abre caminho para a tensão.</p>
+    </div>
+    <div class="fc" style="--c:var(--or)">
+      <h4>Tensão (dominante)</h4>
+      <p><b>V · vii°</b></p>
+      <p>Instabilidade que pede resolução na tônica.</p>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Escolha um tom</h3>
+  <div class="row">
+    @for (name of music.D; track $index) {
+      <button class="chip" [class.on]="key() === $index" (click)="key.set($index)">{{ name }}</button>
+    }
+  </div>
+  <div class="row">
+    <button class="chip" [class.on]="!seventh()" (click)="seventh.set(false)">Tríades</button>
+    <button class="chip" [class.on]="seventh()" (click)="seventh.set(true)">Com 7ª</button>
+  </div>
+  <h3>Os 7 acordes de {{ music.D[key()] }} maior</h3>
+  <table>
+    @for (chord of field(); track $index) {
+      <tr>
+        <td [style.color]="music.FC[chord.f]" style="font-weight:800;width:70px">{{ chord.r }}</td>
+        <td style="width:110px"><b>{{ chord.n }}</b></td>
+        <td [style.color]="music.FC[chord.f]" style="font-weight:700;width:120px">{{ music.FN[chord.f] }}</td>
+        <td>{{ feel[$index] }}</td>
+        <td style="width:60px">
+          <button class="play sm" [attr.aria-label]="'Ouvir ' + chord.n" (click)="playChord(chord)">▶</button>
+        </td>
+      </tr>
+    }
+  </table>
+</div>
+
+<div class="card">
+  <h3>Progressões em {{ music.D[key()] }}</h3>
+  <div class="row">
+    @for (name of groups; track name) {
+      <button class="chip" [class.on]="group() === name" (click)="group.set(name)">{{ name }}</button>
+    }
+  </div>
+  @for (progression of filteredProgressions(); track progression.name) {
+    <div class="ps">
+      <button class="play sm" [attr.aria-label]="'Ouvir progressão ' + progression.name"
+        (click)="playProgression(progression)">▶</button>
+      <div style="width:170px;flex:none">
+        <b>{{ progression.name }}</b><br>
+        <span class="mut" style="margin:0;font-size:12px">{{ progression.group }}</span>
+      </div>
+      <div class="row" style="margin:0;flex:none;max-width:460px">
+        @for (chord of progressionChords(progression); track $index) {
+          <div class="pc" [style.--c]="music.FC[chord.f]">
+            <small>{{ chord.r }}</small>
+            <b>{{ chord.n }}</b>
+          </div>
+        }
+      </div>
+      <span class="mut" style="flex:1;min-width:220px;margin:0">{{ progression.description }}</span>
+    </div>
+  }
+</div>
